@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gemini AI Chat</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            margin-top: 30px;
+        }
+        #chatBox {
+            width: 80%;
+            max-width: 600px;
+            margin: auto;
+            height: 400px;
+            overflow-y: auto;
+            border: 1px solid #ccc;
+            padding: 10px;
+            text-align: left;
+            background: #f9f9f9;
+        }
+        .user-msg {
+            color: blue;
+            margin-bottom: 8px;
+        }
+        .ai-msg {
+            color: green;
+            margin-bottom: 12px;
+        }
+    </style>
+    <script>
+        async function fetchResponse() {
+            const input = document.getElementById("inputPrompt").value.trim();
+            if (!input) return;
+
+            const chatBox = document.getElementById("chatBox");
+
+            // Display user message
+            const userDiv = document.createElement("div");
+            userDiv.className = "user-msg";
+            userDiv.textContent = "You: " + input;
+            chatBox.appendChild(userDiv);
+
+            document.getElementById("inputPrompt").value = "";
+
+            try {
+                const res = await fetch("http://localhost:5000/generate", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ prompt: input }),
+                });
+
+                const data = await res.json();
+                const aiResponse = data.response || "No response received.";
+
+                const aiDiv = document.createElement("div");
+                aiDiv.className = "ai-msg";
+                aiDiv.textContent = "Gemini: " + aiResponse;
+                chatBox.appendChild(aiDiv);
+
+                chatBox.scrollTop = chatBox.scrollHeight;
+            } catch (error) {
+                const errDiv = document.createElement("div");
+                errDiv.className = "ai-msg";
+                errDiv.style.color = "red";
+                errDiv.textContent = "Error fetching response";
+                chatBox.appendChild(errDiv);
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            document.getElementById("inputPrompt").addEventListener("keydown", (e) => {
+                if (e.key === "Enter") {
+                    fetchResponse();
+                }
+            });
+        });
+    </script>
+</head>
+<body>
+    <h1>Gemini AI Chat</h1>
+    <div id="chatBox"></div>
+    <input type="text" id="inputPrompt" placeholder="Type your message..." style="width: 60%; padding: 10px; margin-top: 10px;">
+    <button onclick="fetchResponse()" style="padding: 10px 20px; margin-left: 10px;">Send</button>
+</body>
+</html>
